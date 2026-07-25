@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temperature Converter</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --bg: #10151b;
+    --surface: #1a2129;
+    --surface-2: #212a33;
+    --line: #2b3540;
+    --text: #e8ecef;
+    --muted: #8b96a3;
+    --cold: #4ba3c7;
+    --hot: #e85d4c;
+    --mid: #c9a24b;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0; padding:0; min-height:100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+  }
+
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 32px 16px;
+  }
+
+  .page{
+    width:100%;
+    max-width: 760px;
+  }
+
+  .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+
+  h1{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(28px, 5vw, 40px);
+    line-height: 1.1;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .sub{
+    color: var(--muted);
+    font-size: 15px;
+    margin: 0 0 28px;
+    max-width: 46ch;
+  }
+
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 24px;
+    box-shadow: 0 20px 60px -30px rgba(0,0,0,0.6);
+  }
+
+  /* Signature element: mercury column */
+  .column-wrap{
+    display:flex;
+    flex-direction: column;
+    align-items:center;
+    padding: 4px 0;
+  }
+
+  .column{
+    position: relative;
+    width: 12px;
+    flex: 1;
+    min-height: 220px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .column-fill{
+    position:absolute;
+    bottom:0; left:0; right:0;
+    height: 40%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--hot), var(--mid) 55%, var(--cold));
+    transition: height 0.5s cubic-bezier(.4,0,.2,1), filter 0.4s ease;
+    box-shadow: 0 0 18px rgba(232,93,76,0.25);
+  }
+
+  .bulb{
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    margin-top: 6px;
+    background: var(--mid);
+    border: 1px solid var(--line);
+    transition: background 0.5s ease, box-shadow 0.5s ease;
+    box-shadow: 0 0 20px rgba(232,93,76,0.3);
+  }
+
+  .form{
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .row{
+    display: grid;
+    grid-template-columns: 1fr 130px;
+    gap: 12px;
+  }
+
+  label{
+    display:block;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  input[type="number"]{
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 20px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+
+  input[type="number"]:focus{
+    border-color: var(--cold);
+  }
+
+  select{
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    padding: 12px 10px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+
+  select:focus{ border-color: var(--cold); }
+
+  .swap-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin: -4px 0;
+  }
+
+  .swap-btn{
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .swap-btn:hover{
+    border-color: var(--cold);
+    color: var(--text);
+    transform: rotate(180deg);
+  }
+
+  .result{
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    display:flex;
+    align-items:baseline;
+    justify-content: space-between;
+  }
+
+  .result-value{
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .result-unit{
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .result.placeholder .result-value{ color: var(--muted); }
+
+  button.convert{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    background: var(--hot);
+    color: #10151b;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.1s ease;
+    letter-spacing: 0.01em;
+  }
+
+  button.convert:hover{ filter: brightness(1.08); }
+  button.convert:active{ transform: scale(0.98); }
+
+  .error{
+    color: var(--hot);
+    font-size: 13px;
+    min-height: 18px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  footer{
+    text-align:center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 22px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  @media (max-width: 520px){
+    .card{
+      grid-template-columns: 32px 1fr;
+      padding: 20px;
+      gap: 16px;
+    }
+    .row{ grid-template-columns: 1fr 105px; gap: 8px; }
+    .column{ min-height: 180px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .column-fill, .bulb, .swap-btn{ transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <p class="eyebrow">Instrument · 001</p>
+  <h1>Temperature Converter</h1>
+  <p class="sub">Enter a value, pick the scales, and read the result off the gauge.</p>
+
+  <div class="card">
+    <div class="column-wrap">
+      <div class="column"><div class="column-fill" id="columnFill"></div></div>
+      <div class="bulb" id="bulb"></div>
+    </div>
+
+    <div class="form">
+      <div class="row">
+        <div>
+          <label for="value">Value</label>
+          <input type="number" id="value" placeholder="0" value="0" step="any">
+        </div>
+        <div>
+          <label for="fromUnit">From</label>
+          <select id="fromUnit">
+            <option value="C" selected>Celsius (°C)</option>
+            <option value="F">Fahrenheit (°F)</option>
+            <option value="K">Kelvin (K)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="swap-row">
+        <button class="swap-btn" id="swapBtn" title="Swap units" aria-label="Swap units">⇅</button>
+      </div>
+
+      <div class="row">
+        <div class="result placeholder" id="resultBox">
+          <span class="result-value" id="resultValue">—</span>
+          <span class="result-unit" id="resultUnit"></span>
+        </div>
+        <div>
+          <label for="toUnit">To</label>
+          <select id="toUnit">
+            <option value="C">Celsius (°C)</option>
+            <option value="F" selected>Fahrenheit (°F)</option>
+            <option value="K">Kelvin (K)</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="error" id="errorMsg"></p>
+
+      <button class="convert" id="convertBtn">Convert</button>
+    </div>
+  </div>
+
+  <footer>0 K = −273.15 °C = −459.67 °F · absolute zero</footer>
+</div>
+
+<script>
+  const valueInput = document.getElementById('value');
+  const fromUnit = document.getElementById('fromUnit');
+  const toUnit = document.getElementById('toUnit');
+  const convertBtn = document.getElementById('convertBtn');
+  const swapBtn = document.getElementById('swapBtn');
+  const resultBox = document.getElementById('resultBox');
+  const resultValue = document.getElementById('resultValue');
+  const resultUnit = document.getElementById('resultUnit');
+  const errorMsg = document.getElementById('errorMsg');
+  const columnFill = document.getElementById('columnFill');
+  const bulb = document.getElementById('bulb');
+
+  const unitLabels = { C: '°C', F: '°F', K: 'K' };
+  const unitNames = { C: 'Celsius', F: 'Fahrenheit', K: 'Kelvin' };
+
+  function toCelsius(val, unit){
+    if(unit === 'C') return val;
+    if(unit === 'F') return (val - 32) * 5/9;
+    if(unit === 'K') return val - 273.15;
+  }
+
+  function fromCelsius(celsius, unit){
+    if(unit === 'C') return celsius;
+    if(unit === 'F') return celsius * 9/5 + 32;
+    if(unit === 'K') return celsius + 273.15;
+  }
+
+  function updateGauge(celsius){
+    // Map -50C to 50C onto 0%-100% fill, clamped
+    const pct = Math.max(0, Math.min(100, ((celsius + 50) / 100) * 100));
+    columnFill.style.height = pct + '%';
+
+    // Color: cold blue below 0C, warm/hot above, mid around room temp
+    let color;
+    if (celsius <= 0) color = 'var(--cold)';
+    else if (celsius >= 35) color = 'var(--hot)';
+    else color = 'var(--mid)';
+    bulb.style.background = color;
+    bulb.style.boxShadow = `0 0 20px ${color === 'var(--hot)' ? 'rgba(232,93,76,0.45)' : color === 'var(--cold)' ? 'rgba(75,163,199,0.45)' : 'rgba(201,162,75,0.35)'}`;
+  }
+
+  function convert(){
+    const raw = valueInput.value.trim();
+    errorMsg.textContent = '';
+
+    if(raw === '' || isNaN(Number(raw))){
+      errorMsg.textContent = 'Enter a number to convert.';
+      resultBox.classList.add('placeholder');
+      resultValue.textContent = '—';
+      resultUnit.textContent = '';
+      return;
+    }
+
+    const val = Number(raw);
+    const from = fromUnit.value;
+    const to = toUnit.value;
+
+    const celsius = toCelsius(val, from);
+
+    if(celsius < -273.15 - 1e-9){
+      errorMsg.textContent = `That's below absolute zero for ${unitNames[from]}.`;
+      resultBox.classList.add('placeholder');
+      resultValue.textContent = '—';
+      resultUnit.textContent = '';
+      return;
+    }
+
+    const converted = fromCelsius(celsius, to);
+    const rounded = Math.round(converted * 100) / 100;
+
+    resultBox.classList.remove('placeholder');
+    resultValue.textContent = rounded;
+    resultUnit.textContent = unitLabels[to];
+
+    updateGauge(celsius);
+  }
+
+  function swapUnits(){
+    const f = fromUnit.value;
+    fromUnit.value = toUnit.value;
+    toUnit.value = f;
+    convert();
+  }
+
+  convertBtn.addEventListener('click', convert);
+  swapBtn.addEventListener('click', swapUnits);
+  valueInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') convert(); });
+
+  // Initial render
+  convert();
+</script>
+
+</body>
+</html>
